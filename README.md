@@ -1,48 +1,46 @@
-# Pixel Rhythms Jukebox
+# Pixel Rhythms Jukebox · Golden Playthrough
 
-A tactile browser instrument for playing visual music. Work in progress.
+**Sun Through Water** is a 93-second music video with five places to change its picture. The original plays from beginning to end on its own. Each column of glass pads holds a phrase and its variations.
 
-**Omni prototype:** this branch adds a separate [ten-pad Reactor experiment](omni/README.md) in `omni/`. The original single-file Jukebox below is unchanged. Start with the prototype's local setup and Play loops mode.
+## Play a first pass
 
-Tap a pad to switch audiovisual loops. The prototype combines a glass MIDI-inspired layout, a 0.5-second picture-and-sound crossfade, a vertical volume fader, and audio-driven meters and waveforms.
+1. Open `index.html` in a desktop browser. In a fresh clone, choose **Open local cuts** and select the three original MP4s together. Their names are `Sun-Through-Water-v03.mp4`, `Sun-Through-Water-v04.mp4` and `Sun-Through-Water-v05.mp4`. Use the complete 1:33 exports.
+2. Press **Play with sound**. Follow the lights on the top row. During the first 45 seconds, tap **Aurora** or press **R**. The pad pulses while queued. At 0:45 the snow takes over. The figure at the pool returns at 0:53.33.
+3. Try **Free play** and tap **Aurora** to jump straight to its loop. **More takes** reveals **Through Glass** in the same column. Switch back to **Playthrough** to carry on from the current position.
 
-## Run locally
+The private hosted edition comes with the media already prepared. The public branch contains code only. The local file picker keeps video on this device. Closing the tab ends the session and releases local file access. No SDK, account, API key or paid generation is needed.
 
-A single HTML file with no build step. With Node.js installed, open a terminal in the project folder and run:
+## Play the score
 
-```sh
-npx --yes http-server . -a 0.0.0.0 -p 8000 -c3600
+| Original | Variation | More takes | Start |
+| --- | --- | --- | --- |
+| 1 · Petals | Q · Jellyfish | A · Halo | 0:00 |
+| 2 · Shore | W · Sun Well | S · Reflections | 0:13.33 |
+| 3 · Orchard | E · Lux Harp | D · Roots | 0:26.67 |
+| 4 · Bell Vault | R · Aurora | F · Through Glass | 0:45 |
+| 5 · Return | T · Spiral | G · Moon Tide | 1:00 |
+
+In **Playthrough**, press a pad in a future column to queue a choice. The active column can switch pictures immediately. A choice in an earlier column is kept for replay. The top pad of each column restores that phrase. Reset restores every phrase without moving the clock. Space pauses or resumes playback. Shift + R restarts with your choices.
+
+**Record** captures the picture canvas and the master audio on this device. Stop, then Save before closing the tab. Only the latest completed recording is held. Browser support determines the output format. A short desktop Chrome test produced a WebM with video and audible music.
+
+## How the timing works
+
+[The score](golden/score.js) uses source frames at 24 fps. The end of each range is exclusive. The pool from frame 1280 through 1439 and the coda from 2080 always use the original. Three pictures share v04's time and continuous soundtrack. The two alternate players stay muted. Halo screens v03 over v04. Other pads use prepared editorial passages.
+
+[The player](golden/player.js) corrects alternate playback drift against v04. During a late seek it shows the original until the alternate is ready. Three concurrent decoders can be demanding, especially on mobile. Free play seeks to repeat the musical phrase and can have a small gap at the loop point. This experiment uses a fixed mix and authored cues.
+
+## Prepare a local hosted copy
+
+For repeat sessions with the original files, Python 3 and FFmpeg with libx264 can prepare smaller copies once. Run these commands from the repository root, replacing the path with your folder.
+
+```powershell
+python golden/prepare.py "D:\Path\To\Cuts"
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-In Windows PowerShell, use `npx.cmd` if script execution policy blocks `npx`.
+Open [the local Jukebox](http://127.0.0.1:8000/). Stop the server with Ctrl+C. Prepared files live in the ignored `media/` directory. The conversion writes a poster, one audiovisual base and two silent video tracks. Only the prepared Site includes those assets.
 
-Open http://127.0.0.1:8000 on the serving computer. For a phone or tablet on the same Wi-Fi, use `http://YOUR-COMPUTER-LAN-IP:8000`. Allow Node.js through the firewall on your trusted private network if prompted. Keep the terminal open; Ctrl+C stops the server.
+Run `node golden/score.test.cjs` to check all 243 paths at every frame. The earlier [classic instrument](classic.html) and [Omni experiment](omni/README.md) remain available.
 
-This enables one hour of caching. After editing HTML, use a hard refresh or temporarily use `-c-1` during development to avoid seeing a cached version.
-
-## Media
-
-Videos are not included. Place local MP4s beside `index.html`, using these exact filenames, or edit the `stems` list in the script:
-
-| Pad | Scene | Party |
-| --- | --- | --- |
-| Mountain | Mountain_s.mp4 | Mountain_p.mp4 |
-| Car | Car_s.mp4 | Car_p.mp4 |
-| Glacier | Glacier_s.mp4 | Glacier_p.mp4 |
-| Tree | Tree_s.mp4 | Tree_p.mp4 |
-| Ocean | Ocean_s.mp4 | Ocean_p.mp4 |
-
-Each video's embedded audio supplies its music. Back up media separately; `.gitignore` excludes it from normal Git adds. A clone of this repository needs local media to play.
-
-## Controls
-
-- Tap/click a pad to start playback with sound.
-- Keys 1–5 select Scene clips; Q, W, E, R, T select Party clips.
-- The volume fader controls the mixed output; Pause/Play controls playback.
-- Pads lock during loading and transitions. The pending indicator blinks and a progress strip follows the fade.
-
-## Prototype limits
-
-Crossfading does not synchronize beats or keys. Incoming playback starts before the entire file is necessarily buffered, so network throughput and media size can affect playback. Layout and device performance remain areas for refinement.
-
-No backend or API key is required.
+Visual music by KP · Pixel Rhythms · Krea, Daydream and Reactor H3.
